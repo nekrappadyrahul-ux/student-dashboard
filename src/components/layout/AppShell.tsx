@@ -12,7 +12,6 @@ import {
   ChevronDown,
   Home,
   Images,
-  LogOut,
   Moon,
   PlusCircle,
   Sun,
@@ -39,7 +38,7 @@ const NAV_TABS = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, profile, signOutUser } = useAuth();
+  const { user, profile } = useAuth();
   const {
     groups,
     activeGroup,
@@ -177,15 +176,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {user.email}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={signOutUser}
-                aria-label="Sign out"
-                title="Sign out"
-                className="rounded-xl p-1.5 text-stone-500 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
             </div>
           )}
         </div>

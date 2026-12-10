@@ -15,26 +15,18 @@ export function ProtectedGuard({
   requireGroup?: boolean;
 }) {
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
   const { groups, loadingGroups } = useGroup();
 
   useEffect(() => {
     if (loading) return;
-    if (!user) {
-      router.replace("/login");
-      return;
-    }
     if (requireGroup && !loadingGroups && groups.length === 0) {
       router.replace("/onboarding");
     }
-  }, [loading, user, requireGroup, loadingGroups, groups.length, router]);
+  }, [loading, requireGroup, loadingGroups, groups.length, router]);
 
-  if (loading || (user && requireGroup && loadingGroups)) {
+  if (loading || (requireGroup && loadingGroups)) {
     return <SizzlingPanLoader />;
-  }
-
-  if (!user) {
-    return <SizzlingPanLoader label="Redirecting to sign in..." />;
   }
 
   if (requireGroup && groups.length === 0) {

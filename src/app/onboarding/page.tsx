@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Check,
   Copy,
-  LogOut,
   Plus,
   Share2,
   Ticket,
@@ -22,7 +21,7 @@ import type { Group } from "@/types";
 function OnboardingContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, loading, signOutUser } = useAuth();
+  const { loading } = useAuth();
   const { setActiveGroupId } = useGroup();
   const { showToast } = useToast();
 
@@ -44,12 +43,6 @@ function OnboardingContent() {
   const [joining, setJoining] = useState(false);
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.replace("/login");
-    }
-  }, [loading, user, router]);
-
-  useEffect(() => {
     try {
       const pending = sessionStorage.getItem("tiffintrack_pending_invite");
       if (pending && !inviteCode) {
@@ -61,7 +54,7 @@ function OnboardingContent() {
     }
   }, [inviteCode]);
 
-  if (loading || !user) {
+  if (loading) {
     return <SizzlingPanLoader />;
   }
 
@@ -174,14 +167,6 @@ function OnboardingContent() {
               Let&apos;s set up your table
             </h1>
           </div>
-          <button
-            type="button"
-            onClick={signOutUser}
-            aria-label="Sign out"
-            className="rounded-2xl border border-amber-900/10 p-2 text-stone-500 hover:bg-white dark:border-amber-200/10 dark:text-stone-400"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
         </div>
 
         {createdGroup ? (

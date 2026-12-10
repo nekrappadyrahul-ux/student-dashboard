@@ -6,7 +6,6 @@ import {
   Check,
   Copy,
   Crown,
-  LogOut,
   PlusCircle,
   RefreshCw,
   Save,
@@ -26,7 +25,7 @@ import type { TiffinStatus } from "@/types";
 
 function GroupSettingsContent() {
   const router = useRouter();
-  const { user, signOutUser } = useAuth();
+  const { user } = useAuth();
   const { groups, activeGroup, setActiveGroupId, members, entries, photos } =
     useGroup();
   const { showToast } = useToast();
@@ -515,14 +514,6 @@ function GroupSettingsContent() {
           {leaving ? "Leaving..." : "Leave Group"}
         </button>
 
-        <button
-          type="button"
-          onClick={signOutUser}
-          className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-stone-300 bg-white text-sm font-bold text-stone-700 transition active:scale-95 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
-        >
-          <LogOut className="h-4 w-4" />
-          Sign Out
-        </button>
       </div>
     </div>
   );

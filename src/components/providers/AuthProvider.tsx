@@ -2,22 +2,17 @@
 
 import React, {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useState,
 } from "react";
 import {
-  getRedirectResult,
   onAuthStateChanged,
-  signInWithPopup,
-  signInWithRedirect,
-  signOut,
+  signInAnonymously,
   type User,
 } from "firebase/auth";
 import {
   getFirebaseAuth,
-  getGoogleProvider,
   isFirebaseConfigured,
 } from "@/lib/firebase/client";
 import type { UserProfile } from "@/types";
@@ -28,8 +23,6 @@ interface AuthContextValue {
   profile: UserProfile | null;
   loading: boolean;
   firebaseReady: boolean;
-  signInWithGoogle: () => Promise<void>;
-  signOutUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -79,14 +72,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // Complete redirect login if returning from OAuth redirect
-    void getRedirectResult(auth).catch((err) => {
-      if (err instanceof Error && err.message) {
-        showToast(err.message, "error");
-      }
-    });
-
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      if (!nextUser) {
+        try {
+          await signInAnonymously(auth);
+          return;
+        } catch (err) {
+          const message =
+            err instanceof Error ? err.message : "Could not start the app session.";
+          showToast(message, "error");
+        }
+      }
+
       setUser(nextUser);
       if (nextUser) {
         try {
@@ -111,44 +108,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, [showToast]);
 
-  const signInWithGoogle = useCallback(async () => {
-    const auth = getFirebaseAuth();
-    if (!auth) {
-      showToast(
-        "Firebase is not configured yet. Please fill .env.local using .env.example.",
-        "error"
-      );
-      return;
-    }
-    const provider = getGoogleProvider();
-    try {
-      await signInWithPopup(auth, provider);
-    } catch (err: unknown) {
-      const code = (err as { code?: string })?.code;
-      if (
-        code === "auth/popup-blocked" ||
-        code === "auth/operation-not-supported-in-this-environment"
-      ) {
-        await signInWithRedirect(auth, provider);
-      } else if (code !== "auth/popup-closed-by-user") {
-        const msg =
-          err instanceof Error ? err.message : "Failed to sign in with Google.";
-        showToast(msg, "error");
-      }
-    }
-  }, [showToast]);
-
-  const signOutUser = useCallback(async () => {
-    const auth = getFirebaseAuth();
-    if (!auth) return;
-    try {
-      await signOut(auth);
-      showToast("Signed out cleanly. See you tomorrow!", "info");
-    } catch {
-      showToast("Could not sign out. Please try again.", "error");
-    }
-  }, [showToast]);
-
   return (
     <AuthContext.Provider
       value={{
@@ -156,8 +115,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         profile,
         loading,
         firebaseReady: isFirebaseConfigured,
-        signInWithGoogle,
-        signOutUser,
       }}
     >
       {children}

@@ -12,7 +12,7 @@ import type { Group } from "@/types";
 export default function JoinByCodePage() {
   const params = useParams<{ code: string }>();
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { loading } = useAuth();
   const { setActiveGroupId } = useGroup();
   const { showToast } = useToast();
   const [error, setError] = useState<string | null>(null);
@@ -21,16 +21,6 @@ export default function JoinByCodePage() {
 
   useEffect(() => {
     if (loading) return;
-
-    if (!user) {
-      try {
-        sessionStorage.setItem("tiffintrack_pending_invite", code);
-      } catch {
-        // Ignore
-      }
-      router.replace("/login");
-      return;
-    }
 
     let cancelled = false;
     void apiFetch<{ group: Group }>("/api/groups/join", {
@@ -53,7 +43,7 @@ export default function JoinByCodePage() {
     return () => {
       cancelled = true;
     };
-  }, [loading, user, code, router, setActiveGroupId, showToast]);
+  }, [loading, code, router, setActiveGroupId, showToast]);
 
   if (error) {
     return (

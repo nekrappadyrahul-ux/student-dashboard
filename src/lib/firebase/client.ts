@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
+import { getAuth, type Auth } from "firebase/auth";
 import type { Messaging } from "firebase/messaging";
 
 const firebaseConfig = {
@@ -35,12 +35,6 @@ export function getFirebaseAuth(): Auth | null {
     cachedAuth = getAuth(app);
   }
   return cachedAuth;
-}
-
-export function getGoogleProvider(): GoogleAuthProvider {
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  return provider;
 }
 
 export async function getFirebaseMessagingSafe(): Promise<Messaging | null> {
