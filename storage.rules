@@ -1,0 +1,52 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isGroupMember(groupId) {
+      return isAuthenticated() &&
+        request.auth.uid in firestore.get(/databases/(default)/documents/groups/$(groupId)).data.memberUids;
+    }
+
+    function isGroupAdmin(groupId) {
+      return isAuthenticated() &&
+        firestore.get(/databases/(default)/documents/groups/$(groupId)).data.adminUid == request.auth.uid;
+    }
+
+    function isValidMedia() {
+      return (
+        (request.resource.contentType.matches('image/.*') && request.resource.size <= 10 * 1024 * 1024) ||
+        (request.resource.contentType.matches('video/.*') && request.resource.size <= 20 * 1024 * 1024)
+      );
+    }
+
+    // Main photos and thumbnails:
+    // groups/{groupId}/photos/{YYYY}/{MM}/{photoFile}
+    match /groups/{groupId}/photos/{year}/{month}/{fileName} {
+      allow read: if isGroupMember(groupId);
+
+      // Users can upload only their own photos (customMetadata.uid == auth.uid)
+      // and must satisfy MIME type and file size limits (10 MB images, 20 MB videos).
+      allow create, update: if isGroupMember(groupId)
+        && request.resource != null
+        && request.resource.metadata != null
+        && request.resource.metadata.uid == request.auth.uid
+        && isValidMedia();
+
+      // Users can delete only their own photos, or group admin can moderate/delete.
+      allow delete: if isGroupMember(groupId)
+        && (
+          (resource != null && resource.metadata != null && resource.metadata.uid == request.auth.uid) ||
+          isGroupAdmin(groupId)
+        );
+    }
+
+    // Deny all other paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
